@@ -60,7 +60,11 @@ RUN useradd \
     --user-group \
     --uid "$APPUID" \
     "$APPUSER"
-
+RUN dnf install -y ca-certificates curl-minimal \
+    && curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
+    -o /etc/pki/ca-trust/source/anchors/rds-global-bundle.pem \
+    && update-ca-trust \
+    && dnf clean all
 WORKDIR /app
 USER appuser
 
