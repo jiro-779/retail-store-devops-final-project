@@ -2,7 +2,6 @@
 *.tfvars
 .terraform
 *.tfstate*
-*.lock.hcl
 *.log
 .vscode
 reports
@@ -50,3 +49,5 @@ screenshots
 .env
 .env.*
 crash.log
+# Terraform plan files
+tfplan

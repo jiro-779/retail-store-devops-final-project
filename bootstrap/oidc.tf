@@ -20,7 +20,7 @@ resource "aws_iam_role" "github_actions" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:jiro-779/retail-store-devops-final-project:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "repo:jiro-779@307568583/retail-store-devops-final-project@1477096864:ref:refs/heads/main"
         }
       }
     }]

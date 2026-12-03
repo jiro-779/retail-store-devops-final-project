@@ -7,7 +7,7 @@ resource "aws_mq_broker" "orders" {
   broker_name        = "retail-rabbitmq"
   engine_type        = "RabbitMQ"
   engine_version     = "3.13"
-  host_instance_type = "mq.t3.micro"
+  host_instance_type = "mq.m7g.medium"
   deployment_mode    = "SINGLE_INSTANCE"
 
   subnet_ids          = [aws_subnet.private_db[0].id]
