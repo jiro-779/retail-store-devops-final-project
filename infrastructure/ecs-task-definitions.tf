@@ -1,7 +1,12 @@
 resource "aws_ecs_task_definition" "services" {
   for_each = aws_ecr_repository.services
 
-  family                   = "retail-${each.key}"
+  family       = "retail-${each.key}"
+  skip_destroy = true
+
+  lifecycle {
+    create_before_destroy = true
+  }
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
 
