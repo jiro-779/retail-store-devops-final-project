@@ -13,16 +13,11 @@ jobs:
     environment: production
 
     steps:
-      - name: Check OIDC Subject
-        run: |
-          TOKEN=$(curl -fsS \
-            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
-            | jq -r '.value')
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::106552501462:role/retail-github-deploy
+          aws-region: eu-north-1
 
-          python3 -c '
-          import sys, json, base64
-          payload = sys.stdin.read().strip().split(".")[1]
-          data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-          print(data["sub"])
-          ' <<< "$TOKEN"
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
