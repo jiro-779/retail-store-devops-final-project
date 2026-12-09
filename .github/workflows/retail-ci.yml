@@ -82,8 +82,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
-    runs-on: ubuntu-latest
-    environment: production
+    
+    
 
     env:
      TF_VAR_monitoring_email: ${{ secrets.TF_VAR_MONITORING_EMAIL }}
