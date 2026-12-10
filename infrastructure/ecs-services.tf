@@ -36,7 +36,7 @@ resource "aws_ecs_service" "services" {
   }
 
   depends_on = [
-    aws_lb_listener.http,
+    aws_lb_listener.https,
     aws_route.private_nat,
     aws_iam_role_policy_attachment.ecs_execution,
     aws_iam_role_policy.secrets,

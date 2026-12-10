@@ -3,7 +3,7 @@ output "alb_dns_name" {
 }
 
 output "application_url" {
-  value = "http://${aws_lb.main.dns_name}"
+  value = "https://${aws_route53_zone.retail.name}"
 }
 
 output "ecr_repositories" {

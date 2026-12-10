@@ -21,7 +21,7 @@ locals {
       RETAIL_CATALOG_PERSISTENCE_USER     = aws_db_instance.catalog.username
       RETAIL_CATALOG_SEARCH_ENABLED       = "false"
       GIN_MODE                            = "release"
-      RETAIL_CATALOG_PERSISTENCE_TLS = "true"
+      RETAIL_CATALOG_PERSISTENCE_TLS      = "true"
     }
 
     checkout = {
