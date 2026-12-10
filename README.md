@@ -1,180 +1,300 @@
-![Banner](./docs/images/banner.png)
+# Retail Store — DevOps Final Project
 
-<div align="center">
-  <div align="center">
+## Project Overview
 
-[![Stars](https://img.shields.io/github/stars/aws-containers/retail-store-sample-app)](Stars)
-![GitHub License](https://img.shields.io/github/license/aws-containers/retail-store-sample-app?color=green)
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Faws-containers%2Fretail-store-sample-app%2Frefs%2Fheads%2Fmain%2F.release-please-manifest.json&query=%24%5B%22.%22%5D&label=release)
-![GitHub Release Date](https://img.shields.io/github/release-date/aws-containers/retail-store-sample-app)
+This project demonstrates the deployment and automation of a cloud-native microservices application on AWS using modern DevOps practices.
 
-  </div>
+The application is based on the AWS Retail Store Sample App and uses custom Terraform infrastructure, containerized microservices, automated CI/CD pipelines, IAM security controls, and monitoring.
 
-  <strong>
-  <h2>AWS Containers Retail Sample</h2>
-  </strong>
-</div>
+**Author:** Jirayr Hovsepyan  
+**Program:** Armenia Code Academy — DevOps  
+**AWS Region:** eu-north-1 (Stockholm)
 
-This is a sample application designed to illustrate various concepts related to containers on AWS. It presents a sample retail store application including a product catalog, shopping cart and checkout.
+## Architecture
 
-It provides:
+The application uses Amazon ECS with AWS Fargate to run five containerized microservices inside private subnets.
 
-- A demo store-front application with themes, pages to show container and application topology information, generative AI chat bot and utility functions for experimentation and demos.
-- An optional distributed component architecture using various languages and frameworks
-- A variety of different persistence backends for the various components like MariaDB (or MySQL), DynamoDB and Redis
-- The ability to run in different container orchestration technologies like Docker Compose, Kubernetes etc.
-- Pre-built container images for both x86-64 and ARM64 CPU architectures
-- All components instrumented for Prometheus metrics and OpenTelemetry OTLP tracing
-- Support for Istio on Kubernetes
-- Load generator which exercises all of the infrastructure
+An Application Load Balancer provides public access to the UI service, while AWS Cloud Map enables internal service discovery.
 
-See the [features documentation](./docs/features.md) for more information.
+```mermaid
+flowchart TD
+    User[Users] --> ALB[Application Load Balancer]
+    ALB --> UI[UI Service]
 
-**This project is intended for educational purposes only and not for production use**
+    subgraph ECS["Amazon ECS Fargate"]
+        UI --> Catalog[Catalog Service]
+        UI --> Cart[Cart Service]
+        UI --> Checkout[Checkout Service]
+        UI --> Orders[Orders Service]
+        Checkout --> Orders
+    end
 
-![Screenshot](/docs/images/screenshot.png)
+    Catalog --> MariaDB[Amazon RDS MariaDB]
+    Cart --> DynamoDB[Amazon DynamoDB]
+    Checkout --> Redis[Amazon ElastiCache Redis]
+    Orders --> PostgreSQL[Amazon RDS PostgreSQL]
+    Orders --> MQ[Amazon MQ RabbitMQ]
 
-## Application Architecture
-
-The application has been deliberately over-engineered to generate multiple de-coupled components. These components generally have different infrastructure dependencies, and may support multiple "backends" (example: Carts service supports MongoDB or DynamoDB).
-
-![Architecture](/docs/images/architecture.png)
-
-| Component                  | Language | Container Image                                                             | Helm Chart                                                                        | Description                             |
-| -------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- |
-| [UI](./src/ui/)            | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui)       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui-chart)       | Store user interface                    |
-| [Catalog](./src/catalog/)  | Go       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog)  | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog-chart)  | Product catalog API                     |
-| [Cart](./src/cart/)        | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart)     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart-chart)     | User shopping carts API                 |
-| [Orders](./src/orders)     | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders)   | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders-chart)   | User orders API                         |
-| [Checkout](./src/checkout) | Node     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout) | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout-chart) | API to orchestrate the checkout process |
-
-## Quickstart
-
-The following sections provide quickstart instructions for various platforms.
-
-### Docker
-
-This deployment method will run the application as a single container on your local machine using `docker`.
-
-Pre-requisites:
-
-- Docker installed locally
-
-Run the container:
-
-```
-docker run -it --rm -p 8888:8080 public.ecr.aws/aws-containers/retail-store-sample-ui:1.0.0
+    ECS --> CW[Amazon CloudWatch]
+    CW --> SNS[Amazon SNS]
+    SNS --> Email[Email Notifications]
 ```
 
-Open the frontend in a browser window:
+## Technology Stack
 
+| Category | Technologies |
+|---|---|
+| Cloud Provider | Amazon Web Services |
+| Infrastructure as Code | Terraform |
+| Containerization | Docker |
+| Container Orchestration | Amazon ECS Fargate |
+| Container Registry | Amazon ECR |
+| CI/CD | GitHub Actions |
+| Networking | VPC, Subnets, NAT Gateway, ALB |
+| Databases | RDS MariaDB, RDS PostgreSQL, DynamoDB |
+| Caching | Amazon ElastiCache Redis |
+| Messaging | Amazon MQ RabbitMQ |
+| Service Discovery | AWS Cloud Map |
+| Security | IAM, OIDC, Secrets Manager |
+| Monitoring | CloudWatch, SNS |
+| DNS and Certificates | Route 53, ACM |
+
+## Microservices
+
+| Service | Responsibility | Dependency |
+|---|---|---|
+| UI | Customer-facing web interface | Internal microservices |
+| Catalog | Product catalog management | RDS MariaDB |
+| Cart | Shopping cart management | DynamoDB |
+| Checkout | Checkout workflow | ElastiCache Redis |
+| Orders | Order processing | RDS PostgreSQL, RabbitMQ |
+
+## AWS Infrastructure
+
+The infrastructure is defined using Terraform and includes:
+
+- A custom VPC across two Availability Zones.
+- Two public subnets.
+- Two private application subnets.
+- Two private database subnets.
+- Internet Gateway and NAT Gateway.
+- Application Load Balancer.
+- Five ECS Fargate services.
+- Five ECR repositories.
+- Managed databases, caching, and messaging services.
+- Security groups and IAM roles.
+- AWS Cloud Map private DNS namespace.
+- CloudWatch log groups and alarm definitions.
+- SNS topic and email subscription.
+
+## Repository Structure
+
+```text
+retail-store-devops-final-project/
+├── .github/
+│   └── workflows/
+│       └── retail-ci.yml
+├── bootstrap/
+│   ├── oidc.tf
+│   ├── ci-policy.tf
+│   ├── cd-role.tf
+│   ├── cd-policy.tf
+│   └── cd-policy.json
+├── infrastructure/
+│   ├── backend.tf
+│   ├── provider.tf
+│   ├── vpc.tf
+│   ├── subnets.tf
+│   ├── routing.tf
+│   ├── nat.tf
+│   ├── security-groups.tf
+│   ├── alb.tf
+│   ├── ecr.tf
+│   ├── ecs-cluster.tf
+│   ├── ecs-services.tf
+│   ├── ecs-task-definitions.tf
+│   ├── ecs-config.tf
+│   ├── iam.tf
+│   ├── rds.tf
+│   ├── dynamodb.tf
+│   ├── redis.tf
+│   ├── rabbitmq.tf
+│   ├── service.discovery.tf
+│   ├── monitoring.tf
+│   ├── sns.tf
+│   ├── route53.tf
+│   ├── acm.tf
+│   ├── variables.tf
+│   └── outputs.tf
+├── src/
+├── docs/
+└── README.md
 ```
-http://localhost:8888
+
+The `bootstrap/` directory manages GitHub Actions authentication and deployment permissions.
+
+The `infrastructure/` directory contains the custom AWS infrastructure implementation.
+
+## CI/CD Pipeline
+
+GitHub Actions automates container image builds and application deployments.
+
+```mermaid
+flowchart TD
+    Developer[Developer] --> Git[Push to main]
+    Git --> CI[GitHub Actions CI]
+    CI --> OIDC[AWS OIDC Authentication]
+    OIDC --> Build[Build Five Docker Images]
+    Build --> ECR[Push Images to Amazon ECR]
+    ECR --> CD{Deployment Enabled?}
+    CD -->|Yes| Plan[Terraform Plan]
+    CD -->|No| Skip[Skip Deployment]
+    Plan --> Validate[Validate Deployment Plan]
+    Validate --> Apply[Terraform Apply]
+    Apply --> ECS[Update ECS Services]
+    ECS --> Verify[Verify Service Stability and Image Tags]
 ```
 
-To stop the container in `docker` use Ctrl+C.
+### Continuous Integration
 
-### Docker Compose
+- Triggered by pushes to the main branch or manual execution.
+- Authenticates to AWS using OIDC.
+- Builds Docker images using a matrix strategy.
+- Tags images with the Git commit SHA.
+- Pushes images to Amazon ECR.
+- Uses immutable image tags.
 
-This deployment method will run the application on your local machine using `docker-compose`.
+### Continuous Deployment
 
-Pre-requisites:
+- Runs after successful image builds when deployment is enabled.
+- Uses a separate IAM deployment role.
+- Generates and validates a Terraform deployment plan.
+- Restricts automated infrastructure changes.
+- Updates ECS task definitions and services.
+- Waits for ECS service stability.
+- Verifies deployed container image tags.
 
-- Docker installed locally
-
-Download the latest Docker Compose file and use `docker compose` to run the application containers:
-
-```
-wget https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/docker-compose.yaml
-
-DB_PASSWORD='<some password>' docker compose --file docker-compose.yaml up
-```
-
-Open the frontend in a browser window:
-
-```
-http://localhost:8888
-```
-
-To stop the containers in `docker compose` use Ctrl+C. To delete all the containers and related resources run:
-
-```
-docker compose -f docker-compose.yaml down
-```
-
-### Kubernetes
-
-This deployment method will run the application in an existing Kubernetes cluster.
-
-Pre-requisites:
-
-- Kubernetes cluster
-- `kubectl` installed locally
-
-Use `kubectl` to run the application:
-
-```
-kubectl apply -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-kubectl wait --for=condition=available deployments --all
-```
-
-Get the URL for the frontend load balancer like so:
-
-```
-kubectl get svc ui
-```
-
-To remove the application use `kubectl` again:
-
-```
-kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-```
-
-### Terraform
-
-The following options are available to deploy the application using Terraform:
-
-| Name                                             | Description                                                                                                     |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| [Amazon EKS](./terraform/eks/default/)           | Deploys the application to Amazon EKS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [Amazon EKS (Minimal)](./terraform/eks/minimal/) | Deploys the application to Amazon EKS using in-cluster dependencies instead of RDS, DynamoDB etc.               |
-| [Amazon ECS](./terraform/ecs/default/)           | Deploys the application to Amazon ECS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [AWS App Runner](./terraform/apprunner/)         | Deploys the application to AWS App Runner using other AWS services for dependencies, such as RDS, DynamoDB etc. |
+The `DEPLOY_ENABLED` repository variable controls whether automated deployment is executed.
 
 ## Security
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+The project applies security controls including:
+
+- GitHub Actions OIDC authentication without permanent AWS access keys.
+- Separate CI and CD IAM roles.
+- Least-privilege IAM policies.
+- ECS task roles and execution roles.
+- Private application and database subnets.
+- Security group-based network access.
+- AWS Secrets Manager for sensitive application credentials.
+- TLS connections for the catalog database.
+- GitHub Secrets for sensitive workflow configuration.
+- Production environment restricted to the main branch.
+
+## Terraform State Management
+
+Application infrastructure uses an Amazon S3 remote backend with state encryption and state locking.
+
+Terraform state files, sensitive variable files, and generated plan files are excluded from version control.
+
+## Monitoring and Notifications
+
+Amazon CloudWatch collects application logs and ECS metrics.
+
+The Terraform configuration defines ten metric alarms:
+
+- Five CPU utilization alarms.
+- Five memory utilization alarms.
+
+Each alarm uses an 80% threshold and a five-minute evaluation period.
+
+Amazon SNS is configured to deliver email notifications when alarms change state.
+
+The SNS email subscription has been confirmed. Live alarm creation and end-to-end notification testing are pending the final infrastructure deployment.
+
+## Deployment Guide
+
+### Prerequisites
+
+- AWS account and appropriate IAM permissions.
+- AWS CLI.
+- Terraform.
+- Docker.
+- Git and GitHub account.
+- Configured Terraform backend.
+- GitHub OIDC roles and repository configuration.
+
+### Infrastructure Deployment
+
+Initialize and validate the Terraform configuration:
+
+```bash
+terraform -chdir=infrastructure init
+terraform -chdir=infrastructure validate
+```
+
+Before deploying the full infrastructure, ensure that the five ECR repositories contain images with the selected Git commit SHA.
+
+Provide the monitoring email through the `TF_VAR_monitoring_email` environment variable.
+
+Generate a deployment plan:
+
+```bash
+terraform -chdir=infrastructure plan \
+  -var="image_tag=<existing-image-tag>" \
+  -out=deploy.tfplan
+```
+
+Review the plan before applying it:
+
+```bash
+terraform -chdir=infrastructure apply deploy.tfplan
+```
+
+Enable automated deployments only after the initial infrastructure deployment is successful.
+
+## Cost Management
+
+To reduce AWS costs during development, expensive resources are removed when they are not required.
+
+These include:
+
+- NAT Gateway.
+- Application Load Balancer.
+- ECS Fargate services.
+- RDS database instances.
+- Amazon MQ broker.
+- ElastiCache cluster.
+
+Persistent resources such as ECR repositories, Terraform state storage, and selected networking resources are retained for future deployments.
+
+Retained resources may still incur AWS charges.
+
+## Project Status
+
+| Component | Status |
+|---|---|
+| Local Docker deployment | Tested |
+| AWS infrastructure deployment | Tested |
+| ECS microservices | Tested |
+| Application order workflow | Tested |
+| Automated CI pipeline | Tested |
+| Automated CD pipeline | Previously tested |
+| IAM security improvements | Configured |
+| CloudWatch logging | Tested |
+| SNS email subscription | Confirmed |
+| CloudWatch alarms | Defined, pending live deployment |
+| DNS and HTTPS | Pending DNS delegation and validation |
+| Final integration testing | Pending |
+
+## Acknowledgements
+
+The application source code is based on the original [AWS Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app).
+
+The custom Terraform infrastructure, CI/CD workflows, security configuration, and monitoring configuration were developed as part of the Armenia Code Academy DevOps final project.
+
+The original project documentation is available in [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md).
 
 ## License
 
-This project is licensed under the MIT-0 License.
-
-This package depends on and may incorporate or retrieve a number of third-party
-software packages (such as open source packages) at install-time or build-time
-or run-time ("External Dependencies"). The External Dependencies are subject to
-license terms that you must accept in order to use this package. If you do not
-accept all of the applicable license terms, you should not use this package. We
-recommend that you consult your company’s open source approval policy before
-proceeding.
-
-Provided below is a list of External Dependencies and the applicable license
-identification as indicated by the documentation associated with the External
-Dependencies as of Amazon's most recent review.
-
-THIS INFORMATION IS PROVIDED FOR CONVENIENCE ONLY. AMAZON DOES NOT PROMISE THAT
-THE LIST OR THE APPLICABLE TERMS AND CONDITIONS ARE COMPLETE, ACCURATE, OR
-UP-TO-DATE, AND AMAZON WILL HAVE NO LIABILITY FOR ANY INACCURACIES. YOU SHOULD
-CONSULT THE DOWNLOAD SITES FOR THE EXTERNAL DEPENDENCIES FOR THE MOST COMPLETE
-AND UP-TO-DATE LICENSING INFORMATION.
-
-YOUR USE OF THE EXTERNAL DEPENDENCIES IS AT YOUR SOLE RISK. IN NO EVENT WILL
-AMAZON BE LIABLE FOR ANY DAMAGES, INCLUDING WITHOUT LIMITATION ANY DIRECT,
-INDIRECT, CONSEQUENTIAL, SPECIAL, INCIDENTAL, OR PUNITIVE DAMAGES (INCLUDING
-FOR ANY LOSS OF GOODWILL, BUSINESS INTERRUPTION, LOST PROFITS OR DATA, OR
-COMPUTER FAILURE OR MALFUNCTION) ARISING FROM OR RELATING TO THE EXTERNAL
-DEPENDENCIES, HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, EVEN
-IF AMAZON HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THESE LIMITATIONS
-AND DISCLAIMERS APPLY EXCEPT TO THE EXTENT PROHIBITED BY APPLICABLE LAW.
-
-MariaDB Community License - [LICENSE](https://mariadb.com/kb/en/mariadb-licenses/)
-MySQL Community Edition - [LICENSE](https://github.com/mysql/mysql-server/blob/8.0/LICENSE)
+See the [LICENSE](LICENSE) file for licensing information.
