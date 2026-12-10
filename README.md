@@ -210,7 +210,7 @@ Each alarm uses an 80% threshold and a five-minute evaluation period.
 
 Amazon SNS is configured to deliver email notifications when alarms change state.
 
-The SNS email subscription has been confirmed. Live alarm creation and end-to-end notification testing are pending the final infrastructure deployment.
+The SNS email subscription has been confirmed. All ten CloudWatch alarms have been deployed. End-to-end SNS email notification delivery was successfully tested using a simulated alarm state change.
 
 ## Deployment Guide
 
@@ -279,13 +279,13 @@ Retained resources may still incur AWS charges.
 | ECS microservices | Tested |
 | Application order workflow | Tested |
 | Automated CI pipeline | Tested |
-| Automated CD pipeline | Previously tested |
+| Automated CD pipeline | Successfully tested |
 | IAM security improvements | Configured |
 | CloudWatch logging | Tested |
 | SNS email subscription | Confirmed |
-| CloudWatch alarms | Defined, pending live deployment |
-| DNS and HTTPS | Pending DNS delegation and validation |
-| Final integration testing | Pending |
+| CloudWatch alarms | All 10 deployed and verified |
+| DNS and HTTPS | Successfully tested - HTTP 301 and HTTPS 200 |
+| Final integration testing | Completed successfully |
 
 ## Acknowledgements
 
