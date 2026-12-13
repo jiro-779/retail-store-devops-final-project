@@ -287,6 +287,64 @@ Retained resources may still incur AWS charges.
 | DNS and HTTPS | Successfully tested - HTTP 301 and HTTPS 200 |
 | Final integration testing | Completed successfully |
 
+## Application Screenshots & Deployment Verification
+
+The application was successfully deployed to AWS and tested through a complete end-to-end shopping workflow.
+
+### Application Homepage
+
+Retail Store running on AWS ECS Fargate, accessible through a custom domain with HTTPS.
+
+![Application Homepage](docs/screenshots/homepage.png)
+
+### Product Details
+
+Product information retrieved through the Catalog microservice.
+
+![Product Details](docs/screenshots/product-details.png)
+
+### Shopping Cart
+
+Shopping cart functionality backed by Amazon DynamoDB.
+
+![Shopping Cart](docs/screenshots/shopping-cart.png)
+
+### Checkout Process
+
+| Shipping Information | Payment Information |
+| --- | --- |
+| ![Address](docs/screenshots/checkout-address.png) | ![Payment](docs/screenshots/checkout-payment.png) |
+
+### Successful Order Confirmation
+
+End-to-end demonstration order completed successfully.
+
+![Order Confirmation](docs/screenshots/order-confirmation.png)
+
+### Amazon ECS Deployment
+
+All five microservices running on AWS Fargate with zero pending tasks.
+
+![ECS Services](docs/screenshots/ecs-services.png)
+
+### CI/CD Pipeline
+
+Successful automated build, image push to Amazon ECR, and deployment to Amazon ECS.
+
+![CI/CD Pipeline](docs/screenshots/cicd-pipeline.png)
+
+[View successful CI/CD workflow](https://github.com/jiro-779/retail-store-devops-final-project/actions/runs/48613513072)
+
+### CloudWatch Monitoring
+
+All ten CPU and memory alarms configured and in OK state during verification.
+
+![CloudWatch Alarms](docs/screenshots/cloudwatch-alarms.png)
+
+> Screenshots were captured during successful deployment and testing. AWS resources may be stopped or removed afterward to minimize costs.
+
+---
+
 ## Acknowledgements
 
 The application source code is based on the original [AWS Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app).
